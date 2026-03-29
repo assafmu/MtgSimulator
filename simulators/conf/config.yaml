@@ -1,0 +1,10 @@
+defaults:
+  - scenario: example
+  - _self_
+
+# If non-empty, write sim_<timestamp>.json and .log under this directory (relative to cwd).
+output: ""
+
+hydra:
+  job:
+    chdir: false

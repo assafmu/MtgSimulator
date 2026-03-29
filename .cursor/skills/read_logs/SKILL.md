@@ -16,7 +16,7 @@ This is a **project skill**: it lives under this repository’s `.cursor/skills/
 
 ## Parameter
 
-- **`log_folder`**: Path to a directory containing one or more `sim_*.log` files (output from `simulators/sim_runner.py --output <dir>`).
+- **`log_folder`**: Path to a directory containing one or more `sim_*.log` files (output from `simulators/sim_runner.py output=<dir>` or equivalent Hydra override).
 
 ## What to do
 

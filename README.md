@@ -13,8 +13,9 @@ This repository contains a **phase-based**, two-player, turn-based card-game sim
 - `player_logic/`
   - `basic_player.py`: example policies (`random`, `pass`, `max_damage`) that choose from engine-provided legal actions.
 - `simulators/`
-  - `sim_runner.py`: CLI entrypoint that loads a YAML config and runs a single simulation.
-  - `example_config.yaml`: example configuration you can run immediately.
+  - `sim_runner.py`: CLI entrypoint using [Hydra](https://hydra.cc/docs/intro/) and [OmegaConf](https://omegaconf.readthedocs.io/) for configuration and overrides.
+  - `conf/config.yaml`: main Hydra config (`defaults`, `output`, `hydra.job.chdir`).
+  - `conf/scenario/*.yaml`: named scenarios (`# @package _global_` merges `game` / `players` at the top level of the composed config).
 - `tests/`: pytest suite for core rules, serialization, deck builders, and config parsing.
 
 ## Setup
@@ -25,12 +26,26 @@ Install dependencies:
 py -m pip install -r requirements.txt
 ```
 
-## Run a simulation (YAML-driven)
+## Run a simulation (Hydra + YAML scenarios)
 
-Run the included example config:
+Hydra composes `simulators/conf/config.yaml` with a **scenario** from `simulators/conf/scenario/`. The default scenario is `example`.
 
 ```bash
-py simulators\sim_runner.py --config simulators\example_config.yaml
+py simulators\sim_runner.py
+```
+
+Choose another scenario by name (filename without `.yaml`):
+
+```bash
+py simulators\sim_runner.py scenario=small_game
+py simulators\sim_runner.py scenario=max_damage_vs_random_config
+```
+
+**Overrides** use dotted keys, same as in the [Hydra intro](https://hydra.cc/docs/intro/) (no separate `--seed` flag). For example, set or replace the RNG seed for the engine and policy offsets:
+
+```bash
+py simulators\sim_runner.py game.seed=42
+py simulators\sim_runner.py scenario=max_damage_vs_random_config game.seed=7
 ```
 
 Output is JSON on stdout. It includes:
@@ -43,20 +58,28 @@ Output is JSON on stdout. It includes:
 Write machine-readable JSON and a human-readable log (same timestamp in both filenames) under a directory:
 
 ```bash
-py simulators\sim_runner.py --config simulators\example_config.yaml --output runs
+py simulators\sim_runner.py output=runs
 ```
 
-This creates `runs/sim_<timestamp>.json` (no embedded `logs` field) and `runs/sim_<timestamp>.log` (one event per line).
+`output` is a normal config key; combine it with scenario and seed overrides as needed.
 
-Optional **`--seed <int>`** overrides `game.seed` from the config for that run (engine setup and policy RNG offsets).
+**Multirun** (several jobs in one invocation) uses Hydra’s `--multirun` / `-m` flag, for example:
 
-For a **bash batch workflow** (10 runs, then aggregate wins with the read_logs skill), see [agent_readme.md](agent_readme.md).
+```bash
+py simulators\sim_runner.py -m game.seed=6000,6001,6002
+```
 
-### YAML config format
+For a **bash batch workflow** (loops, then aggregate wins with the read_logs skill), see [agent_readme.md](agent_readme.md).
 
-`simulators/sim_runner.py` expects a config like:
+Hydra also writes run metadata under `outputs/` (and multirun jobs under `multirun/`); those directories are listed in `.gitignore`.
+
+### YAML scenario format
+
+Each file under `simulators/conf/scenario/` describes one runnable matchup. The `game` and `players` sections match what the runner expects:
 
 ```yaml
+# @package _global_
+
 game:
   starting_life: 20
   starting_hand_size: 7
@@ -82,6 +105,8 @@ players:
           count: 10
       fill_with_lands: true
 ```
+
+The `# @package _global_` line is required so Hydra merges `game` and `players` at the **root** of the composed config (alongside `output` from `config.yaml`). Omit it only if you change the runner to read nested keys.
 
 Supported policy names:
 
@@ -124,4 +149,3 @@ Common next steps:
 - Summoning sickness, trample, first strike, and other combat extras not yet in the spec.
 - Add a more expressive action model (stack/priority, instant-speed, etc.).
 - Add more sophisticated policies and/or a learning loop.
-

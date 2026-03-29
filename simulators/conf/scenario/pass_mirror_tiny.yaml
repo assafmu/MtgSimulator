@@ -1,0 +1,25 @@
+# @package _global_
+
+# Minimal pass-vs-pass matchup for fast tests and debugging.
+game:
+  starting_life: 20
+  starting_hand_size: 7
+  seed: 1
+
+players:
+  - policy: pass
+    deck:
+      target_size: 10
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 2
+      fill_with_lands: true
+  - policy: pass
+    deck:
+      target_size: 10
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 2
+      fill_with_lands: true

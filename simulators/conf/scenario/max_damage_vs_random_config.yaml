@@ -1,5 +1,6 @@
-# MaxDamagePlayer (P0) vs RandomPlayer (P1). Based on simulators/example_config.yaml:
-# same deck list as example's first player (12x creature_x 1, 8x creature_x 2, fill to 40).
+# @package _global_
+
+# MaxDamagePlayer (P0) vs RandomPlayer (P1). Same deck list as scenario example's first player.
 game:
   starting_life: 20
   starting_hand_size: 7

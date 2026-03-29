@@ -1,18 +1,19 @@
 from __future__ import annotations
 
-import argparse
 import json
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 # When running this file directly (e.g. `py simulators/sim_runner.py`), Python's
 # import path does not include the repository root. Add it so `engine.*` and
 # `player_logic.*` imports work.
-from pathlib import Path
-
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT))
+
+import hydra
+from omegaconf import DictConfig, OmegaConf
 
 from engine.deck_builders import creature_x, fill_deck_with_lands, land_basic, sorcery_placeholder
 from engine.simplified_engine import Card, GameState, PlayerPolicy, SimplifiedGameEngine
@@ -24,6 +25,7 @@ except ModuleNotFoundError as e:  # pragma: no cover
     raise ModuleNotFoundError(
         "Missing dependency 'PyYAML'. Install requirements with: pip install -r requirements.txt"
     ) from e
+
 
 def _read_yaml(path: str) -> Dict[str, Any]:
     with open(path, "r", encoding="utf-8") as f:
@@ -159,35 +161,16 @@ def write_simulation_to_dir(output_dir: Path, result: Dict[str, Any]) -> Tuple[P
     return json_path, log_path
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Run simplified card-game simulation.")
-    parser.add_argument("--config", required=True, help="Path to YAML config file.")
-    parser.add_argument(
-        "--output",
-        type=str,
-        default="",
-        help="Optional output directory; writes sim_<timestamp>.json and sim_<timestamp>.log.",
-    )
-    parser.add_argument(
-        "--seed",
-        type=int,
-        default=None,
-        help="If set, overrides game.seed from the YAML config (engine and policy RNG).",
-    )
-    args = parser.parse_args(argv)
+def run_from_cfg(cfg: DictConfig) -> int:
+    """Run one simulation from a composed OmegaConf / Hydra config."""
+    game_cfg = cfg.game
+    starting_life = int(OmegaConf.select(game_cfg, "starting_life", default=20))
+    opening_hand_size = int(OmegaConf.select(game_cfg, "starting_hand_size", default=7))
 
-    cfg = _read_yaml(args.config)
+    raw_seed = OmegaConf.select(cfg, "game.seed", default=None)
+    seed: Optional[int] = None if raw_seed is None else int(raw_seed)
 
-    game_cfg = cfg.get("game", {})
-    starting_life = int(game_cfg.get("starting_life", 20))
-    opening_hand_size = int(game_cfg.get("starting_hand_size", 7))
-    seed: Optional[int] = None
-    if "seed" in game_cfg and game_cfg["seed"] is not None:
-        seed = int(game_cfg["seed"])
-    if args.seed is not None:
-        seed = args.seed
-
-    players_cfg = cfg.get("players", [])
+    players_cfg = OmegaConf.to_container(cfg.players, resolve=True)
     if not isinstance(players_cfg, list) or len(players_cfg) != 2:
         raise ValueError("config.players must be a list of exactly 2 players")
 
@@ -209,10 +192,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         opening_hand_size=opening_hand_size,
     )
 
-    if args.output:
-        out_dir = Path(args.output).expanduser().resolve()
+    output_str = str(OmegaConf.select(cfg, "output", default="") or "").strip()
+    if output_str:
+        out_dir = Path(output_str).expanduser().resolve()
         if out_dir.exists() and not out_dir.is_dir():
-            print(f"error: --output must be a directory, not a file: {out_dir}", file=sys.stderr)
+            print(f"error: output must be a directory, not a file: {out_dir}", file=sys.stderr)
             return 2
         write_simulation_to_dir(out_dir, result)
     else:
@@ -220,6 +204,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     return 0
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+@hydra.main(version_base=None, config_path="conf", config_name="config")
+def main(cfg: DictConfig) -> None:
+    raise SystemExit(run_from_cfg(cfg))
 
+
+if __name__ == "__main__":
+    main()
