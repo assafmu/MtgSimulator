@@ -123,7 +123,7 @@ Combat is specified in [`combat.md`](combat.md). The engine may still use a simp
 The following are intentionally unspecified so far:
 
 - **Mulligan rules** (if any)
-- **Combat details not listed in** [`combat.md`](combat.md) (e.g. reciprocal creature damage, summoning sickness, trample, first strike)
+- **Combat details not listed in** [`combat.md`](combat.md) (e.g. summoning sickness, trample, first strike)
 - **Draw resolution details** when a player loses by empty-deck draw (timing and winner assignment specifics)
 - **Stack / priority / instant-speed play** (if any)
 - **Detailed card effects** (specific sorceries/permanents and how they resolve)

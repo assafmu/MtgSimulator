@@ -6,15 +6,17 @@ This document defines how the **Combat** turn stage works. Until the engine foll
 
 Combat resolves in this conceptual order:
 
-1. The **attacking player** (the turn’s active player) **declares attackers**: any subset of creatures they control (including possibly none).
-2. The **defending player** **declares blockers**: for each attacking creature, they may assign **at most one** creature they control to block that attacker. A given defending creature may block **at most one** attacker.
-3. **Damage** is dealt **simultaneously** after blockers are declared.
+1. The **attacking player** (the turn’s active player) **declares all attackers** in one step: any subset of eligible creatures they control.
+2. If **no** creatures are declared as attackers, the **Combat** stage ends immediately (**no-op**): no blockers, no damage.
+3. Otherwise, the **defending player** **declares all blockers** in one step: for each attacking creature, they may assign **at most one** creature they control to block that attacker. A given defending creature may block **at most one** attacker.
+4. After blockers are fixed, **combat resolution** runs **once**, **simultaneously** (see below).
 
 ## Tapping
 
+- A creature may be declared as an **attacker** only if it is **untapped**. A creature that is **already tapped** cannot be declared as an attacker.
 - When a creature is declared as an **attacking** creature, it becomes **tapped** as part of that declaration.
 - A creature may be declared as a **blocker** only if it is **untapped**.
-- Whether an **already-tapped** creature can be declared as an attacker, and whether **blocking** taps the blocker, are **TBD** unless added here.
+- **Blocking does not tap** the blocker.
 
 ## Blocking constraints
 
@@ -28,15 +30,19 @@ Combat resolves in this conceptual order:
 
 ## Creature combat (blocked pairs)
 
-When an attacking creature is **blocked** by exactly one creature, those two creatures **fight** in that combat step:
+When an attacking creature is **blocked** by exactly one creature, the two **exchange combat** as follows. There is **no marked or tracked damage** on creatures: each creature either **survives** or is **destroyed** based on a **single** comparison per opposing creature.
 
-- Let the **attacker** be the attacking creature and the **blocker** be the blocking creature.
+Let the **attacker** be the attacking creature and the **blocker** be the blocking creature.
+
 - If the **attacker’s power** is **greater than or equal to** the **blocker’s toughness**, the **blocker** is **destroyed** and put into its **owner’s graveyard**.
-- Reciprocal damage (blocker’s power vs attacker’s toughness), **trample**, **first strike**, and **deathtouch** are **not specified** here; treat as TBD unless added to this file.
+- If the **blocker’s power** is **greater than or equal to** the **attacker’s toughness**, the **attacker** is **destroyed** and put into its **owner’s graveyard**.
+- Both checks apply **independently**: **both** creatures can be destroyed, **one**, or **neither**.
+
+**Trample**, **first strike**, and **deathtouch** are **not specified** here; treat as TBD unless added to this file.
 
 ## Simultaneity
 
-- All damage from this combat resolution (player life loss from unblocked attackers, and destruction from blocked combat as specified above) is applied **simultaneously** after blockers are fixed. No ordering is defined for “which creature dies first” beyond the stated destroy rule.
+- Life loss from **unblocked** attackers and **destruction** of creatures in **blocked** pairs are all resolved **simultaneously** in one combat-resolution step. No ordering is defined for “which event happens first”; state updates should reflect the **final** outcome of that step.
 
 ## Relationship to the rest of the game
 
