@@ -17,7 +17,7 @@ def creature_x(
 ) -> Card:
     """
     Example creature per GAME_KNOWLEDGE/README.md:
-    costs X mana, has X power, X toughness (toughness currently unused by rules).
+    costs X mana, has X power, X toughness (used in combat).
     """
 
     return Card(

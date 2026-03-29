@@ -108,15 +108,16 @@ py -m pytest -q
 - **Mana pool resets between phases** for both players.
 - **Land play limit**: at most one land per turn across both main phases.
 - **Draw from empty deck ends the game** (winner is the opponent).
-- **Combat is automatic** (current simplified rule): all creatures in play deal damage to opponent equal to power during combat.
-- **Serialization**: `GameState.to_dict()` produces a stable, JSON-ready structure using only primitives/lists/dicts.
+- **Combat** (see [`GAME_KNOWLEDGE/combat.md`](GAME_KNOWLEDGE/combat.md)): on entering combat, the active player declares attackers (`declare_attackers` with `attacker_ids`); if any attack, the defender declares blockers (`declare_blockers` with `blocks` as `[{ "attacker_id", "blocker_id" }, ...]`). Then damage and destruction resolve simultaneously. **Untapped** creatures only; attackers tap when declared; blocking does not tap blockers. `legal_actions()` only lists minimal templates (e.g. empty declarations); policies may return other payloads validated by `SimplifiedGameEngine.action_is_legal(...)`.
+- **`acting_player_idx`**: during `combat` with `game.combat.stage == "blockers"`, the **defender** (non-active player) is the actor for `step()`.
+- **Serialization**: `GameState.to_dict()` includes `combat` and `next_permanent_id`; permanents include `permanent_id`.
 
 ## Extending the system
 
 Common next steps:
 
 - Add real sorcery effects (and a way to specify them in YAML).
-- Add richer combat rules (attack/block declarations, summoning sickness, etc.).
+- Summoning sickness, trample, first strike, and other combat extras not yet in the spec.
 - Add a more expressive action model (stack/priority, instant-speed, etc.).
 - Add more sophisticated policies and/or a learning loop.
 

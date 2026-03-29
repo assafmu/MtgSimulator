@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 from engine.deck_builders import creature_x, fill_deck_with_lands, land_basic, sorcery_placeholder
-from engine.simplified_engine import Card, SimplifiedGameEngine
-from player_logic.basic_player import PassOnlyPlayer
+from engine.simplified_engine import Card, Permanent, SimplifiedGameEngine
 
 
 def _two_land_deck(n: int) -> list[Card]:
@@ -69,8 +68,11 @@ def test_one_land_per_turn_across_both_mains() -> None:
     engine.apply_action(game, action={"type": "play_land", "hand_index": 0}, player_idx=0)
     assert game.players[0].land_played_this_turn is True
 
-    # Move to main2.
-    engine.apply_action(game, action={"type": "end_phase"}, player_idx=0)  # combat (auto)
+    # Move to main2 (combat requires declare steps, then active ends phase).
+    engine.apply_action(game, action={"type": "end_phase"}, player_idx=0)  # enter combat
+    engine.apply_action(
+        game, action={"type": "declare_attackers", "attacker_ids": []}, player_idx=0
+    )
     engine.apply_action(game, action={"type": "end_phase"}, player_idx=0)  # main2
     assert game.phase == "main2"
 
@@ -104,21 +106,31 @@ def test_sorcery_goes_to_graveyard() -> None:
     assert game.players[0].graveyard[0].name == "Sorc"
 
 
-def test_combat_deals_damage_equal_to_total_power() -> None:
+def test_combat_unblocked_damage_equals_sum_of_attacker_powers() -> None:
     engine = SimplifiedGameEngine(opening_hand_size=0)
     game = engine.setup([_two_land_deck(10), _two_land_deck(10)], seed=1)
 
-    # Put two creatures directly into play for player 0.
     c2 = creature_x(2)
     c3 = creature_x(3)
-    game.players[0].in_play.append(__import__("engine.simplified_engine").simplified_engine.Permanent(card=c2, permanent_kind="creature"))
-    game.players[0].in_play.append(__import__("engine.simplified_engine").simplified_engine.Permanent(card=c3, permanent_kind="creature"))
+    game.players[0].in_play.append(
+        Permanent(card=c2, permanent_kind="creature", permanent_id=1)
+    )
+    game.players[0].in_play.append(
+        Permanent(card=c3, permanent_kind="creature", permanent_id=2)
+    )
+    game.next_permanent_id = 3
 
-    # Advance to combat.
     for _ in range(4):
         engine.apply_action(game, action={"type": "end_phase"}, player_idx=0)
     assert game.phase == "combat"
+    assert game.combat is not None and game.combat.stage == "attackers"
 
-    # Combat phase auto-resolves at phase start, so opponent life should have been reduced.
+    engine.apply_action(
+        game, action={"type": "declare_attackers", "attacker_ids": [1, 2]}, player_idx=0
+    )
+    engine.apply_action(game, action={"type": "declare_blockers", "blocks": []}, player_idx=1)
+
     assert game.players[1].life == 20 - (2 + 3)
+    assert game.combat is None
+    assert all(p.tapped for p in game.players[0].in_play if p.permanent_kind == "creature")
 
