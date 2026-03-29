@@ -1,0 +1,32 @@
+game:
+  starting_life: 20
+  starting_hand_size: 7
+  seed: 1
+
+players:
+  - policy: random
+    deck:
+      target_size: 40
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 12
+        - factory: creature_x
+          x: 2
+          count: 8
+      fill_with_lands: true
+      land_name: Land
+
+  - policy: max_damage
+    deck:
+      target_size: 40
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 10
+        - factory: creature_x
+          x: 3
+          count: 6
+      fill_with_lands: true
+      land_name: Land
+

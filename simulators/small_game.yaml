@@ -1,0 +1,32 @@
+# Small game: lower life, smaller opening hands, 20-card decks.
+game:
+  starting_life: 10
+  starting_hand_size: 5
+  seed: 1
+
+players:
+  - policy: random
+    deck:
+      target_size: 20
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 8
+        - factory: creature_x
+          x: 2
+          count: 2
+      fill_with_lands: true
+      land_name: Land
+
+  - policy: max_damage
+    deck:
+      target_size: 20
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 6
+        - factory: creature_x
+          x: 3
+          count: 4
+      fill_with_lands: true
+      land_name: Land
