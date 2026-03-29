@@ -1,0 +1,33 @@
+# MaxDamagePlayer (P0) vs RandomPlayer (P1). Based on simulators/example_config.yaml:
+# same deck list as example's first player (12x creature_x 1, 8x creature_x 2, fill to 40).
+game:
+  starting_life: 20
+  starting_hand_size: 7
+  seed: 1
+
+players:
+  - policy: max_damage
+    deck:
+      target_size: 40
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 12
+        - factory: creature_x
+          x: 2
+          count: 8
+      fill_with_lands: true
+      land_name: Land
+
+  - policy: random
+    deck:
+      target_size: 40
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 12
+        - factory: creature_x
+          x: 2
+          count: 8
+      fill_with_lands: true
+      land_name: Land

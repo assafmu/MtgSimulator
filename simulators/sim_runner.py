@@ -168,6 +168,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         default="",
         help="Optional output directory; writes sim_<timestamp>.json and sim_<timestamp>.log.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="If set, overrides game.seed from the YAML config (engine and policy RNG).",
+    )
     args = parser.parse_args(argv)
 
     cfg = _read_yaml(args.config)
@@ -175,9 +181,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     game_cfg = cfg.get("game", {})
     starting_life = int(game_cfg.get("starting_life", 20))
     opening_hand_size = int(game_cfg.get("starting_hand_size", 7))
-    seed = game_cfg.get("seed", None)
-    if seed is not None:
-        seed = int(seed)
+    seed: Optional[int] = None
+    if "seed" in game_cfg and game_cfg["seed"] is not None:
+        seed = int(game_cfg["seed"])
+    if args.seed is not None:
+        seed = args.seed
 
     players_cfg = cfg.get("players", [])
     if not isinstance(players_cfg, list) or len(players_cfg) != 2:

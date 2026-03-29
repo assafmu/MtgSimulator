@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_yaml_config_load_and_build_decks() -> None:
@@ -59,6 +64,55 @@ players:
             opening_hand_size=7,
         )
         assert "final_state" in result
+
+
+def test_sim_runner_cli_seed_overrides_config_and_is_repeatable() -> None:
+    """--seed must override YAML game.seed; same CLI seed => identical stdout JSON."""
+    cfg_text = """
+game:
+  starting_life: 20
+  starting_hand_size: 7
+  seed: 1
+players:
+  - policy: pass
+    deck:
+      target_size: 10
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 2
+      fill_with_lands: true
+  - policy: pass
+    deck:
+      target_size: 10
+      cards:
+        - factory: creature_x
+          x: 1
+          count: 2
+      fill_with_lands: true
+"""
+    runner = _REPO_ROOT / "simulators" / "sim_runner.py"
+
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "c.yaml"
+        p.write_text(cfg_text, encoding="utf-8")
+
+        def run_cli(extra: list[str]) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                [sys.executable, str(runner), "--config", str(p), *extra],
+                cwd=str(_REPO_ROOT),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+
+        baseline = run_cli([])
+        override = run_cli(["--seed", "999"])
+        assert baseline.stdout != override.stdout
+
+        a = run_cli(["--seed", "42"])
+        b = run_cli(["--seed", "42"])
+        assert json.loads(a.stdout) == json.loads(b.stdout)
 
 
 def test_build_deck_validates_target_size_when_not_filling() -> None:

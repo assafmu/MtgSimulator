@@ -48,6 +48,10 @@ py simulators\sim_runner.py --config simulators\example_config.yaml --output run
 
 This creates `runs/sim_<timestamp>.json` (no embedded `logs` field) and `runs/sim_<timestamp>.log` (one event per line).
 
+Optional **`--seed <int>`** overrides `game.seed` from the config for that run (engine setup and policy RNG offsets).
+
+For a **bash batch workflow** (10 runs, then aggregate wins with the read_logs skill), see [agent_readme.md](agent_readme.md).
+
 ### YAML config format
 
 `simulators/sim_runner.py` expects a config like:
