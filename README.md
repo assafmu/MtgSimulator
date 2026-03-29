@@ -2,7 +2,7 @@
 
 This repository contains a **phase-based**, two-player, turn-based card-game simulator inspired by MTG concepts, intended for running simulations and experimenting with player policies.
 
-- **Game rules (spec)** live in [`GAME_KNOWLEDGE.md`](GAME_KNOWLEDGE.md).
+- **Game rules (spec)** live in [`GAME_KNOWLEDGE/`](GAME_KNOWLEDGE/README.md) (see [`GAME_KNOWLEDGE/combat.md`](GAME_KNOWLEDGE/combat.md) for combat).
 - This README documents the **implementation**: project structure, key invariants, and how to run tests/simulations.
 
 ## Project structure

@@ -1,6 +1,10 @@
 # Game Knowledge (Confirmed): Two-Player Turn-Based Card Game
 
-This document captures **only confirmed game rules** for the simulator. Anything not explicitly stated here is **not yet specified** and should not be assumed.
+This folder captures **only confirmed game rules** for the simulator. Anything not explicitly stated here (or in a linked supplement) is **not yet specified** and should not be assumed.
+
+Supplements:
+
+- [`combat.md`](combat.md) — combat phase: attackers, blockers, tapping, and damage.
 
 ## Game structure
 
@@ -21,6 +25,7 @@ Each turn has the following stages, in order:
 
 Stage behavior:
 
+- **Untap**: **All permanents** a player controls that are tapped become **untapped** (including lands and creatures). Further untap rules may be added later.
 - **Upkeep**: does nothing unless stated otherwise (card effects may reference this stage).
 - **End-of-turn**: does nothing unless stated otherwise (card effects may reference this stage).
 
@@ -64,7 +69,9 @@ Creature cards have two additional stats:
 Example creature definition (for now):
 
 - A creature can cost **X** mana and have **X power / X toughness**.
-- Toughness exists as a stat, but it is **unused for now**.
+- **Toughness** is used during combat when a creature **blocks** or is **blocked**; see [`combat.md`](combat.md).
+
+Creatures can be **tapped** or **untapped** while in play. Tapping is relevant for **combat** (see [`combat.md`](combat.md)).
 
 ## Playing cards during the turn
 
@@ -98,11 +105,11 @@ Example creature definition (for now):
 ### Graveyard
 
 - Sorcery cards that are played are moved to their owner’s **graveyard**.
+- Creatures **destroyed** in combat are moved to their owner’s **graveyard** (see [`combat.md`](combat.md)).
 
-## Combat (simple rules)
+## Combat phase
 
-- During the **Combat** phase, each creature a player has in play deals damage to the opposing player equal to that creature’s **power**.
-- No additional combat sub-rules are specified yet in this simplified version.
+Combat is specified in [`combat.md`](combat.md). The engine may still use a simplified combat model until that spec is implemented.
 
 ## Life and game end
 
@@ -116,7 +123,7 @@ Example creature definition (for now):
 The following are intentionally unspecified so far:
 
 - **Mulligan rules** (if any)
-- **Additional combat rules** (attack/block declarations, damage assignment details, summoning sickness, etc.)
+- **Combat details not listed in** [`combat.md`](combat.md) (e.g. reciprocal creature damage, summoning sickness, trample, first strike)
 - **Draw resolution details** when a player loses by empty-deck draw (timing and winner assignment specifics)
 - **Stack / priority / instant-speed play** (if any)
 - **Detailed card effects** (specific sorceries/permanents and how they resolve)
@@ -125,10 +132,9 @@ The following are intentionally unspecified so far:
 
 - A land must be **tapped** to generate mana.
 - Lands come into play **untapped**.
-- During the **Untap** stage, lands untap.
+- During the **Untap** stage, **all tapped permanents** controlled by the active player **untap** (lands and other permanents, including creatures).
 - Each player has a **mana pool** representing currently available mana.
 - The mana pool resets to **0 between phases**.
 - Tapping lands adds mana to the mana pool.
 - Casting spells removes mana from the mana pool.
 - Example: to cast a spell costing 3 mana, the player taps 3 lands to add 3 mana, then spends that 3 mana to cast the spell.
-

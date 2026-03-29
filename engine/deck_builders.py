@@ -16,7 +16,7 @@ def creature_x(
     name_template: str = "Creature {x}/{x} (cost {x})",
 ) -> Card:
     """
-    Example creature per GAME_KNOWLEDGE.md:
+    Example creature per GAME_KNOWLEDGE/README.md:
     costs X mana, has X power, X toughness (toughness currently unused by rules).
     """
 

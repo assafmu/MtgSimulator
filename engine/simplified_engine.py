@@ -14,7 +14,7 @@ PermanentKind = Literal["land", "creature", "other"]
 @dataclass(frozen=True)
 class Card:
     """
-    Card model based on currently confirmed rules in GAME_KNOWLEDGE.md.
+    Card model based on currently confirmed rules in GAME_KNOWLEDGE/README.md.
     """
 
     name: str
