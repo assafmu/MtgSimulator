@@ -1,16 +1,30 @@
 from __future__ import annotations
 
 from engine.deck_builders import creature_x, fill_deck_with_lands, land_basic, repeat_card
-
+import pytest
 
 def test_creature_x_shape() -> None:
-    c = creature_x(3)
-    assert c.kind == "spell"
-    assert c.spell_kind == "permanent"
-    assert c.mana_cost == 3
-    assert c.power == 3
-    assert c.toughness == 3
+    # in mtg arena:
+    for i in range(1,10):
+        c = creature_x(i)
+        assert c.kind == "spell"
+        assert c.spell_kind == "permanent"
+        assert c.mana_cost == i
+        assert c.power == i
+        assert c.toughness == i
 
+
+# @pytest.mark.skip(reason="not implemented")
+# def test_creature_library_valid() -> None:
+#     for creature_factory in creature_library:
+#         c = creature_factory()
+#         assert c is not None
+#         assert c.kind == "spell"
+#         assert c.spell_kind == "permanent"
+#         assert c.power >=0
+#         assert c.toughness >=0
+
+        
 
 def test_fill_deck_with_lands_to_target_size() -> None:
     base = [creature_x(1)] * 3
@@ -25,3 +39,10 @@ def test_repeat_card() -> None:
     assert len(xs) == 4
     assert all(x is c for x in xs)
 
+def test_example() -> None:
+    pass
+    # setup
+
+    # execute
+
+    # assert

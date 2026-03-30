@@ -206,7 +206,9 @@ def run_from_cfg(cfg: DictConfig) -> int:
 
 @hydra.main(version_base=None, config_path="conf", config_name="config")
 def main(cfg: DictConfig) -> None:
-    raise SystemExit(run_from_cfg(cfg))
+    exit_code = run_from_cfg(cfg)
+    if exit_code != 0:
+        raise RuntimeError(f"Simulation failed with exit code {exit_code}")
 
 
 if __name__ == "__main__":

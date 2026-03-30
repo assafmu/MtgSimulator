@@ -4,11 +4,12 @@ game:
   starting_life: 20
   starting_hand_size: 7
   seed: 1
+  deck_size: 40
 
 players:
   - policy: random
     deck:
-      target_size: 40
+      target_size: ${game.deck_size}
       cards:
         - factory: creature_x
           x: 1
@@ -21,7 +22,7 @@ players:
 
   - policy: max_damage
     deck:
-      target_size: 40
+      target_size: ${game.deck_size}
       cards:
         - factory: creature_x
           x: 1
